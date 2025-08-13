@@ -1,0 +1,430 @@
+/* White Room Chess - Custom Styles */
+/* Minimal overrides to Bootstrap theme for chess-specific styling */
+
+:root {
+    --chess-board-size: 480px;
+    --chess-square-size: 60px;
+    --white-room-accent: #ffc107;
+    --focus-color: rgba(255, 193, 7, 0.2);
+}
+
+/* Chess Board Specific Styles */
+.chess-board-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+}
+
+#chess-board {
+    max-width: var(--chess-board-size);
+    max-height: var(--chess-board-size);
+    border: 2px solid var(--bs-border-color);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Chessboard.js customizations for dark theme */
+.chessboard-63f37 {
+    border-radius: 8px !important;
+}
+
+.white-1e1d7 {
+    background-color: #f8f9fa !important;
+    color: #212529 !important;
+}
+
+.black-3c85d {
+    background-color: #6c757d !important;
+    color: #f8f9fa !important;
+}
+
+.highlight1-32417,
+.highlight2-9c5d2 {
+    background-color: var(--focus-color) !important;
+    box-shadow: inset 0 0 3px var(--white-room-accent);
+}
+
+/* White Room Philosophy Styling */
+.hero-section {
+    background: linear-gradient(135deg, rgba(13, 110, 253, 0.1) 0%, rgba(108, 117, 125, 0.1) 100%);
+    border-radius: 12px;
+    border: 1px solid var(--bs-border-color);
+}
+
+/* Focus and Meditation Elements */
+.focus-indicator {
+    position: relative;
+    display: inline-block;
+}
+
+.focus-indicator::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    right: -3px;
+    bottom: -3px;
+    border: 2px solid var(--white-room-accent);
+    border-radius: inherit;
+    opacity: 0;
+    animation: focusPulse 2s infinite;
+}
+
+@keyframes focusPulse {
+    0%, 100% { opacity: 0; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.02); }
+}
+
+/* Mission Cards */
+.card.border-primary:hover {
+    transform: translateY(-2px);
+    transition: transform 0.2s ease;
+    box-shadow: 0 6px 20px rgba(13, 110, 253, 0.15);
+}
+
+.card.border-success:hover {
+    transform: translateY(-2px);
+    transition: transform 0.2s ease;
+    box-shadow: 0 6px 20px rgba(25, 135, 84, 0.15);
+}
+
+.card.border-warning:hover {
+    transform: translateY(-2px);
+    transition: transform 0.2s ease;
+    box-shadow: 0 6px 20px rgba(255, 193, 7, 0.15);
+}
+
+/* Chess Analysis Panels */
+.analysis-panel {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.analysis-panel::-webkit-scrollbar {
+    width: 6px;
+}
+
+.analysis-panel::-webkit-scrollbar-track {
+    background: var(--bs-gray-100);
+    border-radius: 3px;
+}
+
+.analysis-panel::-webkit-scrollbar-thumb {
+    background: var(--bs-gray-400);
+    border-radius: 3px;
+}
+
+.analysis-panel::-webkit-scrollbar-thumb:hover {
+    background: var(--bs-gray-500);
+}
+
+/* Move History Styling */
+.move-history-item {
+    padding: 0.5rem;
+    border-radius: 4px;
+    margin-bottom: 0.25rem;
+    transition: background-color 0.15s ease;
+}
+
+.move-history-item:hover {
+    background-color: var(--bs-gray-100);
+    cursor: pointer;
+}
+
+.move-history-item.active {
+    background-color: var(--focus-color);
+    border-left: 3px solid var(--white-room-accent);
+}
+
+/* Evaluation Bar */
+.eval-bar {
+    height: 20px;
+    background: linear-gradient(to right, #dc3545 0%, #6c757d 50%, #f8f9fa 100%);
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+}
+
+.eval-indicator {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--white-room-accent);
+    border-radius: 2px;
+    transition: left 0.3s ease;
+}
+
+/* Game Status Indicators */
+.turn-indicator {
+    animation: subtle-pulse 2s infinite;
+}
+
+@keyframes subtle-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+}
+
+/* Loading States */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: inherit;
+    z-index: 1000;
+}
+
+/* White Room Quotes and Philosophy */
+blockquote.white-room-quote {
+    border-left: 4px solid var(--white-room-accent);
+    background: rgba(255, 193, 7, 0.05);
+    font-style: italic;
+}
+
+/* Profile Page Enhancements */
+.avatar-circle {
+    font-weight: bold;
+    font-size: 2rem;
+}
+
+.achievement-badge {
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.achievement-badge.earned {
+    background: linear-gradient(135deg, var(--bs-success) 0%, var(--bs-success-dark) 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(25, 135, 84, 0.3);
+}
+
+.achievement-badge.earned:hover {
+    transform: scale(1.05);
+}
+
+/* Responsive Chess Board */
+@media (max-width: 768px) {
+    :root {
+        --chess-board-size: 320px;
+        --chess-square-size: 40px;
+    }
+    
+    .chess-board-container {
+        padding: 0.5rem;
+    }
+    
+    #chess-board {
+        width: 100%;
+        max-width: var(--chess-board-size);
+    }
+}
+
+@media (max-width: 480px) {
+    :root {
+        --chess-board-size: 280px;
+        --chess-square-size: 35px;
+    }
+}
+
+/* Focus Training Elements */
+.meditation-circle {
+    width: 200px;
+    height: 200px;
+    border: 3px solid var(--white-room-accent);
+    border-radius: 50%;
+    margin: 2rem auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: breathe 4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+/* Timer Display */
+.timer-display {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    color: var(--white-room-accent);
+    text-shadow: 0 0 10px rgba(255, 193, 7, 0.3);
+}
+
+/* Custom Buttons for Chess Actions */
+.chess-action-btn {
+    min-width: 100px;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+.chess-action-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Game Over Modal Enhancements */
+.game-result-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.game-result-icon.victory {
+    color: var(--bs-success);
+    animation: victory-pulse 1s ease-in-out;
+}
+
+.game-result-icon.defeat {
+    color: var(--bs-danger);
+}
+
+.game-result-icon.draw {
+    color: var(--bs-warning);
+}
+
+@keyframes victory-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+/* Analysis Chart Containers */
+.chart-container {
+    position: relative;
+    height: 200px;
+}
+
+/* Mission Progress Bars */
+.mission-progress {
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.mission-progress .progress-bar {
+    transition: width 0.5s ease;
+}
+
+/* Skill Assessment Radar Chart Styling */
+.skill-radar {
+    max-height: 300px;
+}
+
+/* Difficulty Selection */
+.difficulty-selector .btn {
+    margin: 0.25rem;
+    min-width: 80px;
+}
+
+.difficulty-selector .btn.active {
+    background-color: var(--white-room-accent);
+    border-color: var(--white-room-accent);
+    color: var(--bs-dark);
+}
+
+/* Training Mode Cards */
+.training-mode-card {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.training-mode-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* White Room Aesthetic Enhancements */
+.white-room-container {
+    background: linear-gradient(135deg, rgba(248, 249, 250, 0.05) 0%, rgba(108, 117, 125, 0.05) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+/* Focus Exercises */
+.focus-exercise-container {
+    text-align: center;
+    padding: 2rem;
+}
+
+.focus-instruction {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--bs-gray-300);
+    margin: 1rem 0;
+}
+
+/* Ensure consistent spacing and alignment */
+.card-body > *:last-child {
+    margin-bottom: 0;
+}
+
+.d-grid .btn {
+    border-radius: 8px;
+}
+
+/* Performance indicators */
+.performance-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.performance-indicator.excellent {
+    background-color: rgba(25, 135, 84, 0.1);
+    color: var(--bs-success);
+}
+
+.performance-indicator.good {
+    background-color: rgba(13, 110, 253, 0.1);
+    color: var(--bs-primary);
+}
+
+.performance-indicator.needs-work {
+    background-color: rgba(220, 53, 69, 0.1);
+    color: var(--bs-danger);
+}
+
+/* Smooth transitions for interactive elements */
+.btn, .card, .badge {
+    transition: all 0.2s ease;
+}
+
+/* Ensure readability in dark theme */
+.text-muted {
+    opacity: 0.8;
+}
+
+/* Custom scrollbar for better UX */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--bs-gray-400) transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: var(--bs-gray-400);
+    border-radius: 4px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background-color: var(--bs-gray-500);
+}

@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}Game Analysis - White Room Chess{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-chart-line text-primary me-2"></i>Game Analysis
+            </h2>
+            <div>
+                <button class="btn btn-outline-primary" onclick="refreshAnalysis()">
+                    <i class="fas fa-sync me-1"></i>Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Performance Overview -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Performance Overview</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Win Rate</span>
+                        <span id="win-rate" class="fw-bold text-success">--</span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Avg Game Length</span>
+                        <span id="avg-length" class="fw-bold">--</span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Current Rating</span>
+                        <span id="current-rating" class="fw-bold text-info">{{ user.skill_rating }}</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between">
+                        <span>Games Played</span>
+                        <span id="games-played" class="fw-bold">{{ user.games_played }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skill Breakdown -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Skill Assessment</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="skillChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Games -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Recent Games Analysis</h6>
+            </div>
+            <div class="card-body">
+                {% if games %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Result</th>
+                                <th>AI Difficulty</th>
+                                <th>Duration</th>
+                                <th>Game Type</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for game in games %}
+                            <tr>
+                                <td>{{ game.created_at.strftime('%m/%d/%Y') }}</td>
+                                <td>
+                                    {% if game.result == '1-0' %}
+                                    <span class="badge bg-success">Victory</span>
+                                    {% elif game.result == '0-1' %}
+                                    <span class="badge bg-danger">Defeat</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">Draw</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">Level {{ game.ai_difficulty }}</span>
+                                </td>
+                                <td>{{ game.duration_minutes or 'N/A' }} min</td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ game.game_type.title() }}</span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-info" onclick="analyzeGame({{ game.id }})">
+                                        <i class="fas fa-search me-1"></i>Analyze
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-chess-board fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No games played yet</h5>
+                    <p class="text-muted">Start playing to see your game analysis here</p>
+                    <a href="{{ url_for('play') }}" class="btn btn-primary">
+                        <i class="fas fa-play me-2"></i>Play Your First Game
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Training Recommendations -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">White Room Training Recommendations</h6>
+            </div>
+            <div class="card-body">
+                <div id="training-recommendations">
+                    <div class="row g-3" id="recommendations-list">
+                        <div class="col-12 text-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Analyzing performance...</span>
+                            </div>
+                            <p class="mt-2 text-muted">Generating personalized recommendations...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Game Analysis Modal -->
+<div class="modal fade" id="gameAnalysisModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detailed Game Analysis</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div id="analysis-board"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">Move Analysis</h6>
+                            </div>
+                            <div class="card-body" id="detailed-analysis">
+                                <p class="text-muted">Select moves to see detailed analysis</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize skill breakdown chart
+    const ctx = document.getElementById('skillChart').getContext('2d');
+    const skillChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: ['Opening', 'Middlegame', 'Endgame', 'Tactics', 'Strategy', 'Time Management'],
+            datasets: [{
+                label: 'Current Skill',
+                data: [65, 70, 60, 75, 68, 55], // This would come from backend analysis
+                backgroundColor: 'rgba(13, 110, 253, 0.2)',
+                borderColor: 'rgba(13, 110, 253, 1)',
+                borderWidth: 2,
+                pointBackgroundColor: 'rgba(13, 110, 253, 1)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        stepSize: 20
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+    // Load performance data
+    loadPerformanceData();
+    
+    // Generate training recommendations
+    generateRecommendations();
+});
+
+function loadPerformanceData() {
+    // This would fetch real data from the backend
+    const mockData = {
+        winRate: '65%',
+        avgLength: '28 min',
+        trend: 'improving'
+    };
+    
+    document.getElementById('win-rate').textContent = mockData.winRate;
+    document.getElementById('avg-length').textContent = mockData.avgLength;
+    
+    // Add trend indicator
+    const winRateElement = document.getElementById('win-rate');
+    if (mockData.trend === 'improving') {
+        winRateElement.innerHTML += ' <i class="fas fa-arrow-up text-success ms-1"></i>';
+    } else if (mockData.trend === 'declining') {
+        winRateElement.innerHTML += ' <i class="fas fa-arrow-down text-danger ms-1"></i>';
+    }
+}
+
+function generateRecommendations() {
+    const recommendations = [
+        {
+            title: 'Tactical Training',
+            description: 'Your tactical vision needs improvement. Practice 15 minutes daily with puzzles.',
+            priority: 'high',
+            icon: 'fas fa-crosshairs'
+        },
+        {
+            title: 'Endgame Study',
+            description: 'Focus on basic endgames: King & Pawn vs King positions.',
+            priority: 'medium',
+            icon: 'fas fa-flag-checkered'
+        },
+        {
+            title: 'Time Management',
+            description: 'Your games are taking too long. Practice faster decision making.',
+            priority: 'low',
+            icon: 'fas fa-clock'
+        }
+    ];
+
+    const container = document.getElementById('recommendations-list');
+    container.innerHTML = '';
+
+    recommendations.forEach(rec => {
+        const priorityClass = rec.priority === 'high' ? 'danger' : 
+                            rec.priority === 'medium' ? 'warning' : 'info';
+        
+        container.innerHTML += `
+            <div class="col-md-4">
+                <div class="card h-100 border-${priorityClass}">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start">
+                            <i class="${rec.icon} text-${priorityClass} me-3 mt-1"></i>
+                            <div>
+                                <h6 class="card-title">${rec.title}</h6>
+                                <p class="card-text small text-muted">${rec.description}</p>
+                                <span class="badge bg-${priorityClass}">${rec.priority.toUpperCase()}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+}
+
+function analyzeGame(gameId) {
+    // This would fetch and display detailed game analysis
+    const modal = new bootstrap.Modal(document.getElementById('gameAnalysisModal'));
+    modal.show();
+    
+    // Initialize analysis board
+    const analysisBoard = Chessboard('analysis-board', {
+        position: 'start',
+        pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png'
+    });
+}
+
+function refreshAnalysis() {
+    // Reload the analysis data
+    location.reload();
+}
+</script>
+{% endblock %}

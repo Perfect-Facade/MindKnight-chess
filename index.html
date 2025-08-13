@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        {% if not session.user_id %}
+        <!-- Welcome Section for Guests -->
+        <div class="hero-section text-center py-5 mb-5">
+            <h1 class="display-4 fw-bold mb-4">Welcome to White Room Chess</h1>
+            <p class="lead mb-4">
+                Experience chess training inspired by the White Room methodology.<br>
+                Develop focus, precision, and strategic thinking through adaptive AI instruction.
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-user-plus me-2"></i>Start Training
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </a>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">AI Analysis</h5>
+                        <p class="card-text">Get move-by-move feedback with detailed reasoning from our advanced chess engine.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-target fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Daily Missions</h5>
+                        <p class="card-text">Personalized training exercises that adapt to your skill level and progress.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line fa-3x text-info mb-3"></i>
+                        <h5 class="card-title">Psychological Training</h5>
+                        <p class="card-text">Develop mental discipline and focus through White Room mindset exercises.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Dashboard for Logged-in Users -->
+        <div class="row g-4">
+            <!-- Welcome Back -->
+            <div class="col-12">
+                <div class="card border-primary">
+                    <div class="card-body">
+                        <h4 class="card-title">
+                            <i class="fas fa-chess-king text-primary me-2"></i>
+                            Welcome back, {{ user.username }}
+                        </h4>
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <div class="text-center">
+                                    <h5 class="text-primary mb-0">{{ user.skill_rating }}</h5>
+                                    <small class="text-muted">Rating</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="text-center">
+                                    <h5 class="text-success mb-0">{{ user.games_played }}</h5>
+                                    <small class="text-muted">Games Played</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="text-center">
+                                    <h5 class="text-info mb-0">{{ missions|length }}</h5>
+                                    <small class="text-muted">Today's Missions</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-grid">
+                                    <a href="{{ url_for('play') }}" class="btn btn-primary">
+                                        <i class="fas fa-play me-1"></i>Quick Play
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today's Missions -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-target text-warning me-2"></i>Today's Missions
+                        </h5>
+                        <a href="{{ url_for('missions') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <div class="card-body">
+                        {% if missions %}
+                        {% for mission in missions[:3] %}
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">{{ mission.title }}</h6>
+                                <small class="text-muted">{{ mission.description }}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-secondary">{{ mission.points }} pts</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <p class="text-muted text-center py-3">
+                            <i class="fas fa-check-circle me-2"></i>
+                            All missions completed for today!
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Games -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history text-info me-2"></i>Recent Games
+                        </h5>
+                        <a href="{{ url_for('analysis') }}" class="btn btn-sm btn-outline-primary">View Analysis</a>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_games %}
+                        {% for game in recent_games %}
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center">
+                                    {% if game.result == '1-0' %}
+                                    <i class="fas fa-trophy text-success me-2"></i>
+                                    <span class="text-success">Victory</span>
+                                    {% elif game.result == '0-1' %}
+                                    <i class="fas fa-times text-danger me-2"></i>
+                                    <span class="text-danger">Defeat</span>
+                                    {% else %}
+                                    <i class="fas fa-handshake text-warning me-2"></i>
+                                    <span class="text-warning">Draw</span>
+                                    {% endif %}
+                                </div>
+                                <small class="text-muted">
+                                    AI Level {{ game.ai_difficulty }} • {{ game.created_at.strftime('%m/%d') }}
+                                </small>
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted">{{ game.duration_minutes or 'N/A' }}m</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <p class="text-muted text-center py-3">
+                            <i class="fas fa-chess-board me-2"></i>
+                            No games played yet
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Training Options -->
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-dumbbell text-primary me-2"></i>Training Options
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <a href="{{ url_for('play', type='casual') }}" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-play me-2"></i>
+                                    Casual Game
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="{{ url_for('play', type='tactical') }}" class="btn btn-outline-success w-100">
+                                    <i class="fas fa-crosshairs me-2"></i>
+                                    Tactical Training
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="{{ url_for('play', type='endgame') }}" class="btn btn-outline-warning w-100">
+                                    <i class="fas fa-flag-checkered me-2"></i>
+                                    Endgame Practice
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="{{ url_for('missions') }}" class="btn btn-outline-info w-100">
+                                    <i class="fas fa-brain me-2"></i>
+                                    Focus Exercises
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- White Room Quote -->
+<div class="text-center mt-5 py-4 border-top">
+    <blockquote class="blockquote text-muted">
+        <p class="mb-2">"In the White Room, there is only truth. No emotions, no distractions. Only pure calculation."</p>
+        <footer class="blockquote-footer">White Room Philosophy</footer>
+    </blockquote>
+</div>
+{% endblock %}

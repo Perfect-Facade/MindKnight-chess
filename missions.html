@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+
+{% block title %}Daily Missions - White Room Chess{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-target text-warning me-2"></i>Daily Training Missions
+            </h2>
+            <div>
+                <span class="badge bg-info fs-6">{{ missions|selectattr('completed', 'equalto', false)|list|length }} Remaining</span>
+            </div>
+        </div>
+        
+        <!-- White Room Philosophy -->
+        <div class="alert alert-dark border-secondary mb-4">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-quote-left text-muted me-3"></i>
+                <div>
+                    <strong>Today's Focus:</strong>
+                    <span class="ms-2">Discipline creates freedom. Complete your training to unlock your potential.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for mission in missions %}
+    <div class="col-lg-6">
+        <div class="card h-100 {% if mission.completed %}border-success{% else %}border-primary{% endif %}">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    {% if mission.mission_type == 'tactical' %}
+                    <i class="fas fa-crosshairs text-danger me-2"></i>
+                    {% elif mission.mission_type == 'psychological' %}
+                    <i class="fas fa-brain text-info me-2"></i>
+                    {% elif mission.mission_type == 'opening' %}
+                    <i class="fas fa-chess-pawn text-warning me-2"></i>
+                    {% elif mission.mission_type == 'endgame' %}
+                    <i class="fas fa-flag-checkered text-success me-2"></i>
+                    {% else %}
+                    <i class="fas fa-star text-primary me-2"></i>
+                    {% endif %}
+                    <h6 class="mb-0">{{ mission.title }}</h6>
+                </div>
+                <div>
+                    {% if mission.completed %}
+                    <i class="fas fa-check-circle text-success"></i>
+                    {% else %}
+                    <span class="badge bg-primary">{{ mission.points }} pts</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ mission.description }}</p>
+                
+                <!-- Mission Progress -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <small class="text-muted">Progress</small>
+                        <small class="text-muted">
+                            {% if mission.completed %}100%{% else %}0%{% endif %}
+                        </small>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar {% if mission.completed %}bg-success{% else %}bg-primary{% endif %}" 
+                             style="width: {% if mission.completed %}100%{% else %}0%{% endif %}"></div>
+                    </div>
+                </div>
+
+                <!-- Mission Details -->
+                {% if mission.target_data %}
+                <div class="mission-details mb-3">
+                    <small class="text-muted">
+                        {% if mission.mission_type == 'tactical' %}
+                        <i class="fas fa-bullseye me-1"></i>
+                        Solve {{ mission.target_data.get('puzzles', 1) }} puzzles
+                        {% if mission.target_data.get('time_limit') %}
+                        in under {{ mission.target_data.time_limit // 60 }} minutes each
+                        {% endif %}
+                        
+                        {% elif mission.mission_type == 'psychological' %}
+                        <i class="fas fa-meditation me-1"></i>
+                        {% if mission.target_data.get('meditation_time') %}
+                        {{ mission.target_data.meditation_time // 60 }} minutes of focus training
+                        {% else %}
+                        Complete mindfulness exercise
+                        {% endif %}
+                        
+                        {% elif mission.mission_type == 'opening' %}
+                        <i class="fas fa-book me-1"></i>
+                        {% if mission.target_data.get('games') %}
+                        Play {{ mission.target_data.games }} games focusing on {{ mission.target_data.get('focus', 'principles') }}
+                        {% else %}
+                        Study opening for {{ mission.target_data.get('study_time', 1200) // 60 }} minutes
+                        {% endif %}
+                        
+                        {% elif mission.mission_type == 'endgame' %}
+                        <i class="fas fa-chess-king me-1"></i>
+                        Practice {{ mission.target_data.get('positions', 1) }} endgame positions
+                        {% endif %}
+                    </small>
+                </div>
+                {% endif %}
+
+                <!-- Action Buttons -->
+                <div class="d-grid gap-2">
+                    {% if not mission.completed %}
+                        {% if mission.mission_type == 'tactical' %}
+                        <button class="btn btn-primary" onclick="startTacticalTraining({{ mission.id }})">
+                            <i class="fas fa-play me-2"></i>Start Training
+                        </button>
+                        
+                        {% elif mission.mission_type == 'psychological' %}
+                        <button class="btn btn-info" onclick="startPsychologicalTraining({{ mission.id }})">
+                            <i class="fas fa-brain me-2"></i>Begin Exercise
+                        </button>
+                        
+                        {% elif mission.mission_type == 'opening' %}
+                        <a href="{{ url_for('play', type='opening') }}" class="btn btn-warning">
+                            <i class="fas fa-chess-pawn me-2"></i>Practice Openings
+                        </a>
+                        
+                        {% elif mission.mission_type == 'endgame' %}
+                        <a href="{{ url_for('play', type='endgame') }}" class="btn btn-success">
+                            <i class="fas fa-flag-checkered me-2"></i>Practice Endgames
+                        </a>
+                        
+                        {% else %}
+                        <button class="btn btn-outline-primary" onclick="completeMission({{ mission.id }})">
+                            <i class="fas fa-check me-2"></i>Mark Complete
+                        </button>
+                        {% endif %}
+                    {% else %}
+                    <div class="text-center text-success">
+                        <i class="fas fa-trophy me-2"></i>
+                        <strong>Completed</strong> • {{ mission.completed_at.strftime('%H:%M') if mission.completed_at else 'Today' }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    
+    {% if not missions %}
+    <div class="col-12">
+        <div class="text-center py-5">
+            <i class="fas fa-check-double fa-3x text-success mb-3"></i>
+            <h4 class="text-success">All missions complete!</h4>
+            <p class="text-muted">Check back tomorrow for new training challenges.</p>
+            <a href="{{ url_for('play') }}" class="btn btn-primary">
+                <i class="fas fa-play me-2"></i>Continue Training
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Daily Focus Exercise -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h6 class="mb-0">
+                    <i class="fas fa-sun me-2"></i>Daily Focus Exercise
+                </h6>
+            </div>
+            <div class="card-body">
+                <div id="daily-focus-exercise">
+                    <div class="text-center">
+                        <div class="spinner-border text-warning" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading today's focus exercise...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Psychological Training Modal -->
+<div class="modal fade" id="psychTrainingModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-brain text-info me-2"></i>Psychological Training
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="psych-exercise-content">
+                    <!-- Exercise content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-success" id="complete-psych-btn">
+                    <i class="fas fa-check me-1"></i>Complete Exercise
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Timer Modal for Exercises -->
+<div class="modal fade" id="timerModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <div id="timer-display" class="display-4 text-primary mb-3">05:00</div>
+                <div id="timer-instruction" class="mb-3">Focus on your breathing</div>
+                <button id="pause-timer-btn" class="btn btn-outline-primary">
+                    <i class="fas fa-pause"></i> Pause
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadDailyFocusExercise();
+});
+
+function loadDailyFocusExercise() {
+    // Simulate loading a daily focus exercise
+    setTimeout(() => {
+        const exercises = [
+            {
+                title: 'The Empty Board',
+                description: 'Stare at an empty chess board for 2 minutes. Notice every square, every line. Train your mind to see the board as a whole.',
+                duration: 120,
+                instructions: [
+                    'Find a quiet space with minimal distractions',
+                    'Set up an empty chess board or use the visualization below',
+                    'Focus your eyes on the center of the board',
+                    'Slowly expand your awareness to include all squares',
+                    'Do not think about moves or pieces - just observe'
+                ]
+            },
+            {
+                title: 'Pressure Reset',
+                description: 'Practice the White Room technique for maintaining calm under pressure.',
+                duration: 180,
+                instructions: [
+                    'Imagine you are in a critical chess position',
+                    'Feel the pressure and tension building',
+                    'Take three slow, deep breaths',
+                    'Remind yourself: "I am in control of my thoughts"',
+                    'Visualize making the perfect move with complete calm'
+                ]
+            }
+        ];
+        
+        const todayExercise = exercises[Math.floor(Math.random() * exercises.length)];
+        
+        document.getElementById('daily-focus-exercise').innerHTML = `
+            <div class="row">
+                <div class="col-md-8">
+                    <h6 class="fw-bold">${todayExercise.title}</h6>
+                    <p class="text-muted">${todayExercise.description}</p>
+                    <div class="mt-3">
+                        <h6 class="small fw-bold text-uppercase">Instructions:</h6>
+                        <ol class="small">
+                            ${todayExercise.instructions.map(inst => `<li>${inst}</li>`).join('')}
+                        </ol>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-clock fa-2x text-warning"></i>
+                        <div class="fw-bold">${Math.floor(todayExercise.duration / 60)}:${(todayExercise.duration % 60).toString().padStart(2, '0')}</div>
+                    </div>
+                    <button class="btn btn-warning" onclick="startFocusExercise(${todayExercise.duration})">
+                        <i class="fas fa-play me-2"></i>Start Exercise
+                    </button>
+                </div>
+            </div>
+        `;
+    }, 1000);
+}
+
+function startTacticalTraining(missionId) {
+    // Redirect to tactical training mode
+    window.location.href = `/play?type=tactical&mission=${missionId}`;
+}
+
+function startPsychologicalTraining(missionId) {
+    const modal = new bootstrap.Modal(document.getElementById('psychTrainingModal'));
+    
+    // Load psychological exercise content
+    const exercises = [
+        {
+            name: 'Basic Breathing',
+            duration: 300,
+            instructions: [
+                'Sit comfortably and close your eyes',
+                'Focus on your natural breathing rhythm', 
+                'Count each exhale from 1 to 10, then repeat',
+                'When your mind wanders, gently return to counting',
+                'Maintain this focus for the full duration'
+            ]
+        },
+        {
+            name: 'Visualization Training',
+            duration: 180,
+            instructions: [
+                'Close your eyes and visualize an empty chess board',
+                'Imagine yourself sitting calmly at the board',
+                'See yourself analyzing positions with complete clarity',
+                'Feel the confidence and control you have over your thoughts',
+                'End by visualizing a successful game outcome'
+            ]
+        }
+    ];
+    
+    const exercise = exercises[Math.floor(Math.random() * exercises.length)];
+    
+    document.getElementById('psych-exercise-content').innerHTML = `
+        <div class="text-center mb-4">
+            <h4>${exercise.name}</h4>
+            <p class="text-muted">Duration: ${Math.floor(exercise.duration / 60)} minutes</p>
+        </div>
+        <div class="mb-4">
+            <h6>Instructions:</h6>
+            <ol>
+                ${exercise.instructions.map(inst => `<li class="mb-2">${inst}</li>`).join('')}
+            </ol>
+        </div>
+        <div class="text-center">
+            <button class="btn btn-primary btn-lg" onclick="startTimedExercise(${exercise.duration})">
+                <i class="fas fa-play me-2"></i>Begin Exercise
+            </button>
+        </div>
+    `;
+    
+    // Store mission ID for completion
+    document.getElementById('complete-psych-btn').setAttribute('data-mission-id', missionId);
+    
+    modal.show();
+}
+
+function startFocusExercise(duration) {
+    startTimedExercise(duration);
+}
+
+function startTimedExercise(duration) {
+    const timerModal = new bootstrap.Modal(document.getElementById('timerModal'));
+    const timerDisplay = document.getElementById('timer-display');
+    const pauseBtn = document.getElementById('pause-timer-btn');
+    
+    let timeLeft = duration;
+    let isPaused = false;
+    let timerInterval;
+    
+    function updateDisplay() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+    
+    function runTimer() {
+        timerInterval = setInterval(() => {
+            if (!isPaused) {
+                timeLeft--;
+                updateDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerModal.hide();
+                    showExerciseComplete();
+                }
+            }
+        }, 1000);
+    }
+    
+    pauseBtn.onclick = function() {
+        isPaused = !isPaused;
+        pauseBtn.innerHTML = isPaused ? '<i class="fas fa-play"></i> Resume' : '<i class="fas fa-pause"></i> Pause';
+    };
+    
+    updateDisplay();
+    timerModal.show();
+    runTimer();
+}
+
+function showExerciseComplete() {
+    // Show completion message
+    const alert = document.createElement('div');
+    alert.className = 'alert alert-success alert-dismissible fade show';
+    alert.innerHTML = `
+        <i class="fas fa-check-circle me-2"></i>
+        <strong>Exercise Complete!</strong> You have successfully completed your focus training.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.querySelector('.container').prepend(alert);
+    
+    // Auto dismiss after 5 seconds
+    setTimeout(() => {
+        alert.remove();
+    }, 5000);
+}
+
+function completeMission(missionId) {
+    fetch('/api/complete_mission', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            mission_id: missionId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload(); // Refresh to show updated status
+        } else {
+            alert('Error completing mission: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error completing mission');
+    });
+}
+
+// Handle psychological exercise completion
+document.getElementById('complete-psych-btn').addEventListener('click', function() {
+    const missionId = this.getAttribute('data-mission-id');
+    if (missionId) {
+        completeMission(missionId);
+    }
+    bootstrap.Modal.getInstance(document.getElementById('psychTrainingModal')).hide();
+});
+</script>
+{% endblock %}
